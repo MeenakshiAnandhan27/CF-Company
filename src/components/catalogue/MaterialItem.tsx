@@ -98,7 +98,7 @@ export const MaterialItem: React.FC<MaterialItemProps> = ({
                 }
               }}
               title={`Spin ${material.name} in 360° studio turntable`}
-              className="absolute top-2 left-2 z-20 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#181715]/90 hover:bg-[#82553E] text-white text-[10px] font-mono tracking-wider backdrop-blur-xs border border-white/20 shadow-xs transition-all hover:scale-105 cursor-pointer"
+              className="absolute top-2 left-2 z-20 inline-flex items-center gap-1 px-3 py-2 sm:px-2.5 sm:py-1 rounded-full bg-[#181715]/90 hover:bg-[#82553E] text-white text-[10px] font-mono tracking-wider backdrop-blur-xs border border-white/20 shadow-xs transition-all hover:scale-105 cursor-pointer"
             >
               <RotateCw className="w-2.5 h-2.5 text-[#C89D6B]" />
               <span>360°</span>

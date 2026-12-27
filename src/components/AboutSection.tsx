@@ -383,7 +383,7 @@ export const AboutSection: React.FC<AboutSectionProps> = ({
                   <div className="pt-4 border-t border-[#F2EDE4] flex items-center justify-between">
                     <button
                       onClick={() => onExploreCatalogue(item.categoryKey)}
-                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#181715] hover:text-[#82553E] transition-colors cursor-pointer group/link"
+                      className="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-[#181715] hover:text-[#82553E] transition-colors cursor-pointer group/link py-2 -my-2"
                     >
                       <span>Explore in Catalogue</span>
                       <span className="w-5 h-5 rounded-full bg-[#FAF7F2] flex items-center justify-center transition-transform group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5">

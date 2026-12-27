@@ -61,9 +61,9 @@ export interface Catalogue3DItem {
 export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   {
     "id": "cf-canvas-gada-png",
-    "filename": "canvas gada.png",
+    "filename": "canvas gada.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2452082,
@@ -80,7 +80,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.05,
     "sheenColor": "#FFFDF9",
     "description": "Heavyweight, rugged unbleached cotton canvas with substantial structural body, firm hand-feel, and prominent yarn intersection cross-sections.",
-    "imageUrl": getCatalogueAssetUrl("canvas gada.png"),
+    "imageUrl": getCatalogueAssetUrl("canvas gada.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -88,9 +88,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-checked-fab-png",
-    "filename": "checked fab.png",
+    "filename": "checked fab.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2637999,
@@ -107,7 +107,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.18,
     "sheenColor": "#F5EBDC",
     "description": "Crisp yarn-dyed balanced check woven textile with sharp color boundaries, balanced drape flexibility, and soft skin contact hand.",
-    "imageUrl": getCatalogueAssetUrl("checked fab.png"),
+    "imageUrl": getCatalogueAssetUrl("checked fab.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -115,9 +115,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-cotton-mesh-png",
-    "filename": "cotton mesh.png",
+    "filename": "cotton mesh.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 1779533,
@@ -134,7 +134,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.12,
     "sheenColor": "#FAF7F0",
     "description": "Open breathable cellular mesh with micro-perforations engineered for maximum ventilation, light moisture dispersion, and supple elasticity.",
-    "imageUrl": getCatalogueAssetUrl("cotton mesh.png"),
+    "imageUrl": getCatalogueAssetUrl("cotton mesh.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -142,9 +142,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-cotton-png",
-    "filename": "cotton.png",
+    "filename": "cotton.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 1971723,
@@ -161,7 +161,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.15,
     "sheenColor": "#FFFFFF",
     "description": "High-purity ring-spun cotton free of impurities, exhibiting a soft matte drape, gentle tactile comfort, and uniform yarn packing.",
-    "imageUrl": getCatalogueAssetUrl("cotton.png"),
+    "imageUrl": getCatalogueAssetUrl("cotton.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -169,9 +169,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-firefly-gemini-flash-png",
-    "filename": "Firefly_Gemini Flash.png",
+    "filename": "Firefly_Gemini Flash.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2590221,
@@ -188,7 +188,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.45,
     "sheenColor": "#E8D5B5",
     "description": "Designer showcase specimen woven with multifaceted yarn counts, producing intricate light-refraction characteristics and graceful cascading folds.",
-    "imageUrl": getCatalogueAssetUrl("Firefly_Gemini Flash.png"),
+    "imageUrl": getCatalogueAssetUrl("Firefly_Gemini Flash.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -196,9 +196,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-flannel-png",
-    "filename": "flannel.png",
+    "filename": "flannel.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2401820,
@@ -215,7 +215,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.35,
     "sheenColor": "#EAE1D3",
     "description": "Warm brushed surface with dense fibrous fuzz nap, retaining thermal warmth and dampening specular glare for an ultra-cozy, matte appearance.",
-    "imageUrl": getCatalogueAssetUrl("flannel.png"),
+    "imageUrl": getCatalogueAssetUrl("flannel.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -223,9 +223,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-fur-png",
-    "filename": "fur.png",
+    "filename": "fur.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 1927656,
@@ -242,7 +242,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.55,
     "sheenColor": "#FFFDF0",
     "description": "Voluminous plush fur-effect knit with high-loft fibrous filaments catching ambient directional rim light with natural animal-hand luxury.",
-    "imageUrl": getCatalogueAssetUrl("fur.png"),
+    "imageUrl": getCatalogueAssetUrl("fur.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -250,9 +250,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-linen-png",
-    "filename": "linen.png",
+    "filename": "linen.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2450835,
@@ -269,7 +269,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.22,
     "sheenColor": "#ECE5D8",
     "description": "Authentic flax fiber with natural irregular thickness slubs, exceptional moisture-wicking capillary hand, and crisp architectural drape.",
-    "imageUrl": getCatalogueAssetUrl("linen.png"),
+    "imageUrl": getCatalogueAssetUrl("linen.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -277,9 +277,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-lycra-mesh-fab-png",
-    "filename": "Lycra mesh fab.png",
+    "filename": "Lycra mesh fab.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 1977031,
@@ -296,7 +296,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.38,
     "sheenColor": "#F0F8FF",
     "description": "Dynamic 4-way stretch warp-knit mesh with high tensile recovery, body contour compression, and athletic moisture management.",
-    "imageUrl": getCatalogueAssetUrl("Lycra mesh fab.png"),
+    "imageUrl": getCatalogueAssetUrl("Lycra mesh fab.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -304,9 +304,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-plain-png",
-    "filename": "plain.png",
+    "filename": "plain.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 1695673,
@@ -323,7 +323,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.16,
     "sheenColor": "#FFFFFF",
     "description": "Featherlight plain weave cotton shirting made from 60s yarn count, delivering silky smooth skin feel and fluid drape performance.",
-    "imageUrl": getCatalogueAssetUrl("plain.png"),
+    "imageUrl": getCatalogueAssetUrl("plain.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -331,9 +331,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-poly-cotton-blended-fabric-png",
-    "filename": "poly-cotton blended fabric.png",
+    "filename": "poly-cotton blended fabric.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2300092,
@@ -350,7 +350,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.28,
     "sheenColor": "#F2EDE4",
     "description": "Balanced synthetic-natural blend engineered for industrial workwear uniforms with wrinkle resistance, color retention, and abrasion endurance.",
-    "imageUrl": getCatalogueAssetUrl("poly-cotton blended fabric.png"),
+    "imageUrl": getCatalogueAssetUrl("poly-cotton blended fabric.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -358,9 +358,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-polyster-mesh-fab-png",
-    "filename": "Polyster mesh fab.png",
+    "filename": "Polyster mesh fab.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2247591,
@@ -377,7 +377,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.32,
     "sheenColor": "#E6F0FA",
     "description": "Hydrophobic athletic eyelet knit moving moisture away from skin, offering supple flex, swift drying, and dimensional stability.",
-    "imageUrl": getCatalogueAssetUrl("Polyster mesh fab.png"),
+    "imageUrl": getCatalogueAssetUrl("Polyster mesh fab.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -385,9 +385,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-polyster-png",
-    "filename": "polyster.png",
+    "filename": "polyster.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2583954,
@@ -404,7 +404,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.42,
     "sheenColor": "#F0ECE1",
     "description": "Smooth micro-filament gabardine with soft sheen, crisp crease-retention, and liquid drape characteristics ideal for suiting and uniforms.",
-    "imageUrl": getCatalogueAssetUrl("polyster.png"),
+    "imageUrl": getCatalogueAssetUrl("polyster.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -412,9 +412,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-putta-fabric-png",
-    "filename": "Putta Fabric.png",
+    "filename": "Putta Fabric.jpg",
     "sourceDirectory": "D:/CF/fabric-images",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 1024,
     "height": 1024,
     "fileSizeBytes": 2353055,
@@ -431,7 +431,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.55,
     "sheenColor": "#F5E6CC",
     "description": "Festive jacquard brocade with embossed floral medallions (putta) and metallic highlights, holding defined architectural folds.",
-    "imageUrl": getCatalogueAssetUrl("Putta Fabric.png"),
+    "imageUrl": getCatalogueAssetUrl("Putta Fabric.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -626,9 +626,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-chiffon-png",
-    "filename": "chiffon.png",
+    "filename": "chiffon.jpg",
     "sourceDirectory": "D:/CF/fabric-images3",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 848,
     "height": 1264,
     "fileSizeBytes": 2037489,
@@ -645,7 +645,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.4,
     "sheenColor": "#F5ECDF",
     "description": "Ethereal, semi-transparent sheer crepe with ultra-supple liquid drape, subtle pebble surface texture, and floating airborne movement.",
-    "imageUrl": getCatalogueAssetUrl("chiffon.png"),
+    "imageUrl": getCatalogueAssetUrl("chiffon.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -653,9 +653,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-satin-png",
-    "filename": "satin.png",
+    "filename": "satin.jpg",
     "sourceDirectory": "D:/CF/fabric-images3",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 775,
     "height": 1208,
     "fileSizeBytes": 2052125,
@@ -674,7 +674,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "clearcoat": 0.45,
     "clearcoatRoughness": 0.15,
     "description": "High-sheen duchess satin woven with continuous micro-filaments, presenting brilliant directional specular highlights and sumptuous cascading fluid folds.",
-    "imageUrl": getCatalogueAssetUrl("satin.png"),
+    "imageUrl": getCatalogueAssetUrl("satin.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -682,9 +682,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-taffeta-png",
-    "filename": "taffeta.png",
+    "filename": "taffeta.jpg",
     "sourceDirectory": "D:/CF/fabric-images3",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 848,
     "height": 1264,
     "fileSizeBytes": 2472676,
@@ -702,7 +702,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheenColor": "#F8EEFF",
     "clearcoat": 0.3,
     "description": "Crisp, smooth woven fabric with a signature whisper hand, lustrous two-tone light interplay, and defined structural pleats.",
-    "imageUrl": getCatalogueAssetUrl("taffeta.png"),
+    "imageUrl": getCatalogueAssetUrl("taffeta.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2
@@ -710,9 +710,9 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
   },
   {
     "id": "cf-velvet-png",
-    "filename": "velvet.png",
+    "filename": "velvet.jpg",
     "sourceDirectory": "D:/CF/fabric-images3",
-    "format": "PNG",
+    "format": "JPEG",
     "width": 848,
     "height": 1264,
     "fileSizeBytes": 2279347,
@@ -729,7 +729,7 @@ export const CATALOGUE_3D_ITEMS: Catalogue3DItem[] = [
     "sheen": 0.75,
     "sheenColor": "#FFF3E0",
     "description": "Ultra-luxurious dense vertical cut pile with intense directional luster, changing luminosity with pile direction and yielding deep, rich drape folds.",
-    "imageUrl": getCatalogueAssetUrl("velvet.png"),
+    "imageUrl": getCatalogueAssetUrl("velvet.jpg"),
     "textureRepeat": {
       "x": 2,
       "y": 2

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { ApiService } from '../services/api.ts';
 import { Product, CollectionItem, EnquiryFormState } from '../types.ts';
 import { businessConfig } from '../data/businessConfig.ts';
+import { buildWhatsAppUrl, openExternalChannel } from '../utils/whatsapp.ts';
 import {
   X,
   Send,
@@ -52,6 +53,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submittedRefCode, setSubmittedRefCode] = useState<string>('');
+  const [apiSaveFailed, setApiSaveFailed] = useState(false);
   const [copied, setCopied] = useState(false);
 
   // Initialize or re-populate form whenever product or collection changes
@@ -83,6 +85,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
       }));
     }
     setIsSubmitted(false);
+    setApiSaveFailed(false);
+    setSubmittedRefCode('');
     setErrors({});
     setTouched({});
   }, [product, collection, isOpen]);
@@ -140,64 +144,6 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
     validate();
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const allTouched: Record<string, boolean> = {
-      name: true,
-      companyName: true,
-      phone: true,
-      email: true,
-      address: true,
-    };
-    setTouched(allTouched);
-
-    if (validate()) {
-      setIsSubmitting(true);
-      setSubmitError(null);
-      try {
-        const itemsPayload = isCollectionMode && collection.length > 0
-          ? collection.map((i) => ({
-              productId: i.product.id,
-              productCode: i.product.productCode,
-              productName: i.product.name,
-              quantity: i.quantity,
-              selectedColour: i.selectedColour,
-              selectedSize: i.selectedSize,
-              customNote: i.customNote,
-            }))
-          : product
-          ? [{
-              productId: product.id,
-              productCode: product.productCode,
-              productName: product.name,
-              quantity: formState.quantity || 1,
-            }]
-          : undefined;
-
-        const res = await ApiService.submitEnquiry({
-          name: formState.name,
-          companyName: formState.companyName,
-          phone: formState.phone,
-          email: formState.email,
-          cityState: formState.address,
-          message: formState.message || `Enquiry for ${isCollectionMode ? collection.length + ' collection items' : product?.name}`,
-          enquiryType: isCollectionMode ? 'collection' : 'general',
-          items: itemsPayload,
-        });
-
-        setSubmittedRefCode(res.referenceCode);
-        setIsSubmitted(true);
-        if (isCollectionMode && onClearCollectionAfterSubmit) {
-          // Clean up collection if requested
-        }
-      } catch (err: any) {
-        setSubmitError(err.message || 'Unable to submit enquiry to server. Please try again.');
-      } finally {
-        setIsSubmitting(false);
-      }
-    }
-  };
-
   const generateEnquiryText = () => {
     let itemsText = '';
     if (isCollectionMode && collection.length > 0) {
@@ -230,6 +176,65 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
       `${formState.quantity}\n\n` +
       `*Additional Message / Notes:*\n` +
       `${formState.message || 'Please provide quotation and delivery schedule.'}`;
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const allTouched: Record<string, boolean> = {
+      name: true,
+      companyName: true,
+      phone: true,
+      email: true,
+      address: true,
+    };
+    setTouched(allTouched);
+
+    if (validate()) {
+      setSubmitError(null);
+      setApiSaveFailed(false);
+      const itemsPayload = isCollectionMode && collection.length > 0
+        ? collection.map((i) => ({
+            productId: i.product.id,
+            productCode: i.product.productCode,
+            productName: i.product.name,
+            quantity: i.quantity,
+            selectedColour: i.selectedColour,
+            selectedSize: i.selectedSize,
+            customNote: i.customNote,
+          }))
+        : product
+        ? [{
+            productId: product.id,
+            productCode: product.productCode,
+            productName: product.name,
+            quantity: formState.quantity || 1,
+          }]
+        : undefined;
+
+      // WhatsApp first: open immediately (inside the click, so popup
+      // blockers allow it) with the full prefilled enquiry. The API save
+      // below is best-effort background only and can never gate this.
+      openExternalChannel(buildWhatsAppUrl(generateEnquiryText()));
+      setIsSubmitted(true);
+
+      setIsSubmitting(true);
+      ApiService.submitEnquiry({
+        name: formState.name,
+        companyName: formState.companyName,
+        phone: formState.phone,
+        email: formState.email,
+        cityState: formState.address,
+        message: formState.message || `Enquiry for ${isCollectionMode ? collection.length + ' collection items' : product?.name}`,
+        enquiryType: isCollectionMode ? 'collection' : 'general',
+        items: itemsPayload,
+      })
+        .then((res) => setSubmittedRefCode(res.referenceCode))
+        .catch((err) => {
+          console.warn('Enquiry API save failed; WhatsApp enquiry already opened:', err);
+          setApiSaveFailed(true);
+        })
+        .finally(() => setIsSubmitting(false));
+    }
   };
 
   const handleCopyEnquiry = () => {
@@ -280,7 +285,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
 
               <div className="space-y-2">
                 <h4 className="font-serif text-2xl sm:text-3xl font-bold text-[#181715]">
-                  Enquiry Submitted Successfully
+                  Enquiry Ready on WhatsApp
                 </h4>
                 {submittedRefCode && (
                   <div className="inline-flex items-center gap-1.5 px-3 py-1 bg-[#FAF7F0] border border-[#B8934A]/40 rounded-full text-xs font-mono font-semibold text-[#8C6534]">
@@ -288,7 +293,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   </div>
                 )}
                 <p className="text-sm text-[#585550] max-w-md mx-auto leading-relaxed">
-                  Your enquiry has been submitted successfully. Classic Fashions will contact you shortly.
+                  WhatsApp has opened with your enquiry prefilled — just press send there. Classic Fashions will contact you shortly.
                 </p>
                 <p className="text-xs font-mono text-[#8C877E] pt-1">
                   Representative: <strong className="text-[#181715]">{formState.name}</strong> •{' '}
@@ -303,7 +308,21 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                   <span>Immediate Communication Shortcuts:</span>
                 </div>
 
+                {apiSaveFailed && (
+                  <p className="text-[11px] text-[#8C6534] bg-[#FAF7F0] border border-[#B8934A]/40 rounded px-2.5 py-2">
+                    Note: our server copy could not be saved right now — your WhatsApp message is the enquiry, please make sure to send it.
+                  </p>
+                )}
                 <div className="flex flex-col sm:flex-row gap-2">
+                  <a
+                    href={buildWhatsAppUrl(generateEnquiryText())}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-white bg-[#25D366] hover:bg-[#1EBE5D] rounded transition-colors text-center"
+                  >
+                    <MessageSquare className="w-4 h-4" />
+                    <span>Open WhatsApp Again</span>
+                  </a>
                   <button
                     onClick={handleCopyEnquiry}
                     className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2.5 text-xs font-semibold text-[#181715] bg-white border border-[#D5D0C6] hover:bg-[#F5F3ED] rounded transition-colors"
@@ -345,12 +364,12 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
               
               {/* Selected Products Summary Card */}
               <div className="bg-[#FAF9F6] border border-[#EAE7DF] rounded-lg p-3.5 space-y-2">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-semibold uppercase tracking-wider text-[#181715] flex items-center gap-1.5">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-semibold uppercase tracking-wider text-[#181715] flex items-center gap-1.5 min-w-0">
                     <Package className="w-3.5 h-3.5 text-[#82553E]" />
                     <span>Selected Materials ({isCollectionMode ? collection.length : 1})</span>
                   </span>
-                  <span className="font-mono text-[11px] text-[#8C877E]">Wholesale Catalog</span>
+                  <span className="font-mono text-[11px] text-[#8C877E] whitespace-nowrap shrink-0 max-[380px]:hidden">Wholesale Catalog</span>
                 </div>
 
                 {isCollectionMode ? (
@@ -379,8 +398,8 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     ))}
                   </div>
                 ) : product ? (
-                  <div className="flex items-center justify-between text-xs pt-1">
-                    <div>
+                  <div className="flex items-center justify-between gap-2 text-xs pt-1">
+                    <div className="min-w-0">
                       <span className="font-medium text-[#181715]">{product.name}</span>
                       <span className="text-[10px] font-mono text-[#82553E] ml-1.5">
                         [{product.productCode}]
@@ -389,7 +408,7 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                         Fabric: {product.fabric} • {product.price}
                       </span>
                     </div>
-                    <span className="text-xs font-mono font-semibold text-[#82553E] bg-white px-2 py-0.5 rounded border border-[#E5E1D8]">
+                    <span className="text-xs font-mono font-semibold text-[#82553E] bg-white px-2 py-0.5 rounded border border-[#E5E1D8] whitespace-nowrap shrink-0">
                       {product.availability}
                     </span>
                   </div>
@@ -572,11 +591,11 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                 className="w-full inline-flex items-center justify-center gap-2 px-6 py-3.5 text-xs font-semibold uppercase tracking-wider text-white bg-[#181715] hover:bg-[#302D29] rounded shadow-sm transition-all disabled:opacity-50 cursor-pointer"
               >
                 {isSubmitting ? (
-                  <span>Saving to Database...</span>
+                  <span>Opening WhatsApp...</span>
                 ) : (
                   <>
                     <Send className="w-4 h-4 text-[#E5D7CC]" />
-                    <span>Submit Dealer Enquiry</span>
+                    <span>Submit &amp; Send via WhatsApp</span>
                   </>
                 )}
               </button>
@@ -618,9 +637,18 @@ export const EnquiryModal: React.FC<EnquiryModalProps> = ({
                     </span>
                   </div>
                 </div>
-                <span className="text-[10px] uppercase font-semibold text-[#2E7D32] bg-[#EAF5EC] px-2 py-0.5 rounded">
-                  Active
-                </span>
+                <a
+                  href={buildWhatsAppUrl(
+                    product
+                      ? `Hello Classic Fashions, I would like to enquire about ${product.name} (Code: ${product.productCode}).`
+                      : 'Hello Classic Fashions, I would like to enquire regarding fabric sourcing.'
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[10px] uppercase font-semibold text-white bg-[#25D366] hover:bg-[#1EBE5D] px-2.5 py-1.5 rounded transition-colors"
+                >
+                  Chat Now
+                </a>
               </div>
             </div>
             <p className="text-[11px] text-[#8C877E] mt-2 font-mono text-center">

@@ -193,6 +193,9 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
   const currentRotXRef = useRef<number>(rotationX);
   const targetZoomRef = useRef<number>(zoomLevel);
   const currentZoomRef = useRef<number>(zoomLevel);
+  // Camera distance that keeps the whole 3.2-wide cloth in frame; on a narrow
+  // phone canvas the fixed desktop distance crops the fabric sides/top.
+  const baseDistRef = useRef<number>(4.6);
 
   // Refs for animation loop state
 
@@ -417,8 +420,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
       }
 
       if (cameraRef.current) {
-        const baseDist = 4.6;
-        cameraRef.current.position.z = baseDist / currentZoomRef.current;
+        cameraRef.current.position.z = baseDistRef.current / currentZoomRef.current;
       }
 
       // Dynamic Cloth Breathing / Airflow Wave in Drape Mode
@@ -465,7 +467,11 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
       cameraRef.current.aspect = w / h;
       cameraRef.current.updateProjectionMatrix();
       rendererRef.current.setSize(w, h);
+      // Fit cloth width (3.2 + margin) in narrow/portrait canvases; desktop
+      // aspect keeps the original 4.6 distance unchanged.
+      baseDistRef.current = Math.max(4.6, 6.0 / (w / h));
     };
+    handleResize();
 
     window.addEventListener('resize', handleResize);
 
@@ -505,20 +511,17 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
     const filename = currentItem.filename;
     if (filename) {
       candidateUrls.push(`/assets/catalogue-3d/${encodeURIComponent(filename)}`);
-      candidateUrls.push(`/assets/firefly-fabrics/${encodeURIComponent(filename)}`);
       candidateUrls.push(`/assets/materials/fabrics/${encodeURIComponent(filename)}`);
       if (filename.endsWith('.png')) {
         candidateUrls.push(`/assets/materials/fabrics/${encodeURIComponent(filename.replace(/\.png$/, '.jpg'))}`);
       }
       if (filename.includes(' ')) {
         candidateUrls.push(`/assets/catalogue-3d/${filename}`);
-        candidateUrls.push(`/assets/firefly-fabrics/${filename}`);
       }
     }
 
     // 3. Fallback to universally available verified fabric swatch
-    candidateUrls.push('/assets/catalogue-3d/plain.png');
-    candidateUrls.push('/assets/firefly-fabrics/plain.png');
+    candidateUrls.push('/assets/catalogue-3d/plain.jpg');
 
     const uniqueUrls = Array.from(new Set(candidateUrls.filter(Boolean)));
 
@@ -613,7 +616,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
   };
 
   const handlePointerMove = (e: React.PointerEvent) => {
-    if (!isDraggingRef.current) return;
+    if (!isDraggingRef.current || touchDistanceRef.current !== null) return;
 
     const dx = e.clientX - dragStartRef.current.x;
     const dy = e.clientY - dragStartRef.current.y;
@@ -732,11 +735,11 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
       role="region"
       aria-label="Interactive 3D Textile Atelier Studio"
       style={isModal ? { position: 'fixed', top: 0, left: 0, right: 0, bottom: 0, zIndex: 9999 } : undefined}
-      className={`${isModal ? 'fixed inset-0 z-[9999] w-screen h-screen bg-[#0B0A09]/98 backdrop-blur-2xl' : 'relative w-full h-[calc(100vh-80px)] min-h-[650px] bg-[#0D0C0B]'} text-white flex flex-col overflow-hidden select-none`}
+      className={`${isModal ? 'fixed inset-0 z-[9999] w-full h-[100dvh] bg-[#0B0A09]/98 backdrop-blur-2xl' : 'relative w-full h-[calc(100dvh-80px)] min-h-[650px] bg-[#0D0C0B]'} text-white flex flex-col overflow-hidden select-none`}
     >
       {/* Top Header Bar */}
-      <header className="relative z-20 flex items-center justify-between px-4 sm:px-6 py-2.5 border-b border-[#262420] bg-[#141311]/95 backdrop-blur-md shrink-0">
-        <div className="flex items-center gap-3 shrink-0">
+      <header className="relative z-20 flex items-center justify-between gap-1.5 sm:gap-3 px-2.5 sm:px-6 py-2 sm:py-2.5 border-b border-[#262420] bg-[#141311]/95 backdrop-blur-md shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           {onBack && (
             <button
               onClick={onBack}
@@ -746,43 +749,43 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
               <ChevronLeft className="w-5 h-5" />
             </button>
           )}
-          <div className="relative w-9 h-9 sm:w-10 sm:h-10 rounded-lg flex items-center justify-center p-1.5 shrink-0 bg-[#181715] border border-[#D4AF37]/60 shadow-[0_2px_10px_rgba(212,175,55,0.25)]">
+          <div className="relative w-8 h-8 sm:w-10 sm:h-10 rounded-lg hidden min-[360px]:flex items-center justify-center p-1.5 shrink-0 bg-[#181715] border border-[#D4AF37]/60 shadow-[0_2px_10px_rgba(212,175,55,0.25)]">
             <BrandLogo variant="white" size="sm" className="w-full h-auto" />
           </div>
         </div>
 
         {/* Surface Geometry Mode Switcher */}
-        <div className="flex items-center gap-2 shrink-0">
-          <div className="flex items-center bg-[#1D1B17] p-1 rounded-xl border border-[#332F28]">
+        <div className="flex items-center gap-1 sm:gap-2 shrink min-w-0">
+          <div className="flex items-center bg-[#1D1B17] p-0.5 sm:p-1 rounded-xl border border-[#332F28] min-w-0">
             <button
               onClick={() => handleSelectMode('drape')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                 surfaceMode === 'drape'
                   ? 'bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-[#121110] font-semibold shadow-sm'
                   : 'text-neutral-300 hover:text-white'
               }`}
             >
-              Draped Cloth
+              Draped<span className="hidden sm:inline"> Cloth</span>
             </button>
             <button
               onClick={() => handleSelectMode('curved-swatch')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                 surfaceMode === 'curved-swatch'
                   ? 'bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-[#121110] font-semibold shadow-sm'
                   : 'text-neutral-300 hover:text-white'
               }`}
             >
-              Curved Swatch
+              Curved<span className="hidden sm:inline"> Swatch</span>
             </button>
             <button
               onClick={() => handleSelectMode('inspection-bed')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer ${
+              className={`px-2 sm:px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] sm:text-xs font-medium whitespace-nowrap transition-all cursor-pointer ${
                 surfaceMode === 'inspection-bed'
                   ? 'bg-gradient-to-r from-[#D4AF37] to-[#B38728] text-[#121110] font-semibold shadow-sm'
                   : 'text-neutral-300 hover:text-white'
               }`}
             >
-              Flat Bed
+              Flat<span className="hidden sm:inline"> Bed</span>
             </button>
           </div>
 
@@ -801,7 +804,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
       {/* Main 3D Canvas & Spec Area */}
       <div className="relative flex-1 flex flex-col md:flex-row overflow-hidden min-h-0">
         {/* Right Details Column: Compact, Non-Scrolling Full View on Desktop, Scrollable with safe area on mobile */}
-        <div className="w-full md:w-80 lg:w-[350px] border-t md:border-t-0 md:border-l border-[#262420] bg-[#12110F] flex flex-col justify-between p-3.5 sm:p-4 overflow-y-auto max-h-[46vh] md:max-h-none shrink-0 order-2 md:order-2 select-text pb-safe">
+        <div className="w-full md:w-80 lg:w-[350px] border-t md:border-t-0 md:border-l border-[#262420] bg-[#12110F] flex flex-col justify-between p-3 sm:p-4 overflow-y-auto max-h-[30dvh] md:max-h-none shrink-0 order-2 md:order-2 select-text pb-[calc(0.75rem+env(safe-area-inset-bottom,0px))] sm:pb-[calc(1rem+env(safe-area-inset-bottom,0px))]">
           <div className="space-y-3 flex-1 flex flex-col justify-between">
             {/* Title & Category Badge */}
             <div>
@@ -907,8 +910,8 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
               </div>
             </div>
 
-            {/* Actions */}
-            <div className="pt-2 border-t border-[#262420]">
+            {/* Actions — sticky so Enquire stays reachable while specs scroll on phone */}
+            <div className="pt-2 border-t border-[#262420] sticky bottom-0 bg-[#12110F] pb-1">
               <button
                 onClick={() => onEnquire && onEnquire(currentItem)}
                 className="w-full py-2 px-3 rounded-lg bg-gradient-to-r from-[#D4AF37] via-[#F2D785] to-[#B38728] text-[#121110] font-semibold text-[11px] tracking-wider uppercase flex items-center justify-center gap-1.5 hover:opacity-95 transition-opacity shadow-md cursor-pointer active:scale-[0.99]"
@@ -921,7 +924,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
         </div>
 
         {/* Right Section: Fabric Viewing Area with Full Edge-to-Edge Control Bar */}
-        <div className="relative flex-1 flex flex-col overflow-hidden h-full order-1 md:order-1 min-h-0">
+        <div className="relative flex-1 flex flex-col overflow-hidden order-1 md:order-1 min-h-[240px] md:min-h-0">
           {/* Interactive Viewport Area */}
           <div
             onPointerDown={handlePointerDown}
@@ -955,9 +958,9 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
 
             {/* Texture Streaming Indicator */}
             {isTextureLoading && (
-              <div className="absolute top-4 left-4 z-20 flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-[#181715]/85 backdrop-blur-md border border-[#D4AF37]/40 text-xs font-mono text-[#F5DE93]">
-                <div className="w-3.5 h-3.5 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin" />
-                <span>Streaming 1024×1024 High-Res Texture...</span>
+              <div className="absolute top-2 left-2 sm:top-4 sm:left-4 z-20 flex items-center gap-2 sm:gap-2.5 px-2.5 sm:px-3 py-1.5 rounded-full bg-[#181715]/85 backdrop-blur-md border border-[#D4AF37]/40 text-[10px] sm:text-xs font-mono text-[#F5DE93] max-w-[calc(100%-1rem)]">
+                <div className="w-3.5 h-3.5 shrink-0 border-2 border-[#D4AF37] border-t-transparent rounded-full animate-spin" />
+                <span className="truncate">Streaming<span className="hidden sm:inline"> 1024×1024 High-Res</span> Texture...</span>
               </div>
             )}
 
@@ -971,8 +974,8 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
           </div>
 
           {/* 3D Turntable Angle & Zoom Floating Badge (Bottom Left) */}
-            <div className="absolute bottom-4 right-4 z-20 pointer-events-none">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#141311]/85 backdrop-blur-md border border-[#332F26] text-xs font-mono text-neutral-300 shadow-lg">
+            <div className="absolute bottom-2 right-2 sm:bottom-4 sm:right-4 z-20 pointer-events-none">
+              <div className="flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1 sm:py-1.5 rounded-full bg-[#141311]/85 backdrop-blur-md border border-[#332F26] text-[10px] sm:text-xs font-mono text-neutral-300 shadow-lg whitespace-nowrap">
                 <RotateCw className="w-3 h-3 text-[#D4AF37]" />
                 <span>{Math.round(((rotationY % 360) + 360) % 360)}° Azimuth</span>
                 <span className="text-neutral-500">•</span>
@@ -981,7 +984,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
             </div>
 
             {/* Vertical Floating Controls Stack — One by One, Top to Bottom (Right Side of Viewport) */}
-            <div className="absolute top-1/2 -translate-y-1/2 left-4 z-20 flex flex-col items-center gap-1 sm:gap-1.5 bg-[#141311]/90 backdrop-blur-md p-1.5 rounded-2xl border border-[#332F26] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
+            <div className="absolute top-1/2 -translate-y-1/2 left-2 sm:left-4 z-20 flex flex-col items-center gap-0.5 sm:gap-1.5 bg-[#141311]/90 backdrop-blur-md p-1 sm:p-1.5 rounded-2xl border border-[#332F26] shadow-[0_8px_32px_rgba(0,0,0,0.6)]">
               {/* Auto-spin Toggle */}
               <button
                 onClick={() => setIsAutoSpinning(!isAutoSpinning)}
@@ -1062,8 +1065,8 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
       </div>
 
       {/* Bottom Product Selector Drawer (All 24 Fabrics with Textile Filters) */}
-      <div className="w-full border-t border-[#262420] bg-[#141311] px-3 sm:px-6 py-2.5 z-20 shrink-0">
-        <div className="w-full space-y-2">
+      <div className="w-full border-t border-[#262420] bg-[#141311] px-2.5 sm:px-6 py-2 sm:py-2.5 z-20 shrink-0 pb-[max(0.5rem,env(safe-area-inset-bottom))]">
+        <div className="w-full space-y-1.5 sm:space-y-2">
           {/* Category Filter Chips & Search Bar */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 w-full">
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 scrollbar-none">
@@ -1141,7 +1144,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
           </div>
 
           {/* Horizontal Swatch Thumbnails Carousel (24 Fabrics) */}
-          <div className="flex items-center gap-2.5 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-[#332F28] scrollbar-track-transparent">
+          <div ref={carouselContainerRef} className="flex items-center gap-2 sm:gap-2.5 overflow-x-auto pb-1 scrollbar-thin scrollbar-thumb-[#332F28] scrollbar-track-transparent">
             {filteredItems.map((item) => {
               const originalIndex = CATALOGUE_3D_ITEMS.findIndex((i) => i.id === item.id);
               const isSelected = originalIndex === selectedIndex;
@@ -1151,14 +1154,14 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
                   key={item.id}
                   data-item-id={item.id}
                   onClick={() => setSelectedIndex(originalIndex)}
-                  className={`group relative flex-shrink-0 w-24 sm:w-28 p-1.5 rounded-xl border text-left transition-all cursor-pointer ${
+                  className={`group relative flex-shrink-0 w-[72px] sm:w-28 p-1.5 rounded-xl border text-left transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[#26221A] border-[#D4AF37] shadow-[0_0_16px_rgba(212,175,55,0.25)] ring-1 ring-[#D4AF37]'
                       : 'bg-[#181715] border-[#262420] hover:border-[#3D382E] hover:bg-[#1E1C19]'
                   }`}
                 >
                   {/* Thumbnail Image */}
-                  <div className="relative w-full aspect-square rounded-lg overflow-hidden bg-neutral-900 mb-1.5">
+                  <div className="relative w-full aspect-[4/3] sm:aspect-square rounded-lg overflow-hidden bg-neutral-900 mb-1.5">
                     <img
                       src={item.imageUrl}
                       alt={item.name}
@@ -1168,11 +1171,7 @@ export const FireflyFabric3DViewer: React.FC<FireflyFabric3DViewerProps> = ({
                         const target = e.currentTarget;
                         if (target.dataset.triedFallback) return;
                         target.dataset.triedFallback = 'true';
-                        if (target.src.includes('/catalogue-3d/')) {
-                          target.src = target.src.replace('/catalogue-3d/', '/firefly-fabrics/');
-                        } else {
-                          target.src = '/assets/catalogue-3d/plain.png';
-                        }
+                        target.src = '/assets/catalogue-3d/plain.jpg';
                       }}
                     />
                     <div className="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/75 backdrop-blur-sm text-[8px] font-mono uppercase tracking-wider text-neutral-300">

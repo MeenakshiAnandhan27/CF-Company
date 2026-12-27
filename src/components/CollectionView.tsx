@@ -41,7 +41,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
     const rawConfig = RAW_MATERIAL_IMAGES[product.id];
     if (rawConfig?.imagePath) return rawConfig.imagePath;
     if (product.images && product.images.length > 0) return product.images[0];
-    return '/assets/catalogue-3d/plain.png';
+    return '/assets/catalogue-3d/plain.jpg';
   };
 
   if (!isOpen) return null;
@@ -61,7 +61,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
 
       {/* Slide-over Drawer Panel */}
       <div className="fixed inset-y-0 right-0 max-w-full flex pl-0 sm:pl-10">
-        <div className="w-screen max-w-full sm:max-w-md md:max-w-lg bg-gradient-to-b from-[#FFFDF9] via-[#FAF7F2] to-[#FAF8F5] border-l border-[#E5E0D8] shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-300 select-none">
+        <div className="w-screen h-full max-h-full max-w-full sm:max-w-md md:max-w-lg bg-gradient-to-b from-[#FFFDF9] via-[#FAF7F2] to-[#FAF8F5] border-l border-[#E5E0D8] shadow-2xl flex flex-col justify-between overflow-hidden animate-in slide-in-from-right duration-300 select-none">
           
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* HEADER: Single-Line Diamond Accent, Serif Title & Counter   */}
@@ -95,7 +95,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowClearConfirm(true)}
-                        className="text-[11px] font-mono text-[#8C877E] hover:text-[#A63C26] transition-colors cursor-pointer"
+                        className="text-[11px] font-mono text-[#8C877E] hover:text-[#A63C26] transition-colors cursor-pointer px-2 py-2 -mx-2 -my-2"
                       >
                         Clear all
                       </button>
@@ -147,7 +147,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           {/* ═══════════════════════════════════════════════════════════ */}
           {/* BODY: Visual Swatches Grid OR Tasteful Empty State          */}
           {/* ═══════════════════════════════════════════════════════════ */}
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4">
+          <div className="flex-1 min-h-0 overflow-y-auto p-5 sm:p-6 space-y-4">
             {collection.length === 0 ? (
               /* Tasteful Empty State with exact requested messaging */
               <div className="h-full min-h-[320px] flex flex-col items-center justify-center text-center p-6 border border-dashed border-[#DDD5C7] rounded-2xl bg-white/60 space-y-4 my-auto">
@@ -222,7 +222,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                             e.stopPropagation();
                             onRemoveItem(product.id);
                           }}
-                          className="absolute top-1.5 right-1.5 z-10 w-6 h-6 rounded-full bg-white/95 hover:bg-[#A63C26] text-[#736F68] hover:text-white border border-[#DDD5C7] hover:border-[#A63C26] flex items-center justify-center transition-all shadow-xs cursor-pointer"
+                          className="absolute top-1.5 right-1.5 z-10 w-9 h-9 sm:w-6 sm:h-6 rounded-full bg-white/95 hover:bg-[#A63C26] text-[#736F68] hover:text-white border border-[#DDD5C7] hover:border-[#A63C26] flex items-center justify-center transition-all shadow-xs cursor-pointer"
                           title={`Remove ${product.name} from collection`}
                         >
                           <X className="w-3 h-3" />
@@ -260,7 +260,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
           {/* FOOTER: Enquire Action & Add More Materials                 */}
           {/* ═══════════════════════════════════════════════════════════ */}
           {collection.length > 0 && (
-            <div className="p-4 sm:p-6 pb-6 pb-safe border-t border-[#EAE3D4] bg-[#FFFDF9]/95 backdrop-blur-xs space-y-3 shrink-0">
+            <div className="p-4 sm:p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom,0px))] border-t border-[#EAE3D4] bg-[#FFFDF9]/95 backdrop-blur-xs space-y-3 shrink-0">
               {/* Primary Action: ENQUIRE ABOUT SELECTED MATERIALS */}
               <button
                 type="button"
@@ -291,7 +291,7 @@ export const CollectionView: React.FC<CollectionViewProps> = ({
                     onClose?.();
                     onExploreCatalogue();
                   }}
-                  className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#8C6534] hover:text-[#181715] hover:underline cursor-pointer"
+                  className="inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-[#8C6534] hover:text-[#181715] hover:underline cursor-pointer px-2 py-2 -mx-2 -my-2"
                 >
                   <Plus className="w-3 h-3 text-[#B8934A]" />
                   <span>Add More Fabrics</span>

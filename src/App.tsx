@@ -348,7 +348,7 @@ export default function App() {
       )}
 
       {/* Main Content Areas based on currentTab */}
-      <main className={`flex-1 pb-12 ${currentTab !== 'home' ? 'pt-20' : ''}`}>
+      <main className={`flex-1 ${currentTab !== 'home' ? 'pt-20 pb-12' : ''}`}>
         {currentTab === 'home' && (
           <div>
             {/* Brand Intro Section */}
@@ -403,7 +403,7 @@ export default function App() {
             />
 
             {/* Bottom Direct Sourcing CTA — Unified Luxury obsidian tone with Header-identical Glowing Gold Catalogue Button */}
-            <section className="relative py-20 md:py-24 bg-gradient-to-b from-[#1A1816] via-[#151412] to-[#100F0E] text-white border-t border-[#2C2924] overflow-hidden">
+            <section className="relative py-14 sm:py-20 md:py-24 bg-gradient-to-b from-[#1A1816] via-[#151412] to-[#100F0E] text-white border-t border-[#2C2924] overflow-hidden">
               {/* Subtle luxury radial gold ambient glow */}
               <div 
                 className="absolute inset-0 pointer-events-none opacity-25"
@@ -412,20 +412,20 @@ export default function App() {
                 }}
               />
 
-              <div className="relative max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-                <h3 className="font-serif text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#FAF8F5]">
+              <div className="relative max-w-5xl mx-auto px-5 sm:px-6 lg:px-8 text-center space-y-5 sm:space-y-6">
+                <h3 className="font-serif text-[28px] leading-[1.15] sm:text-4xl lg:text-5xl font-bold tracking-tight text-[#FAF8F5]">
                   Your Requirements, Our Expertise
                 </h3>
 
-                <p className="text-sm sm:text-base text-[#BDB5AB] max-w-2xl mx-auto leading-relaxed">
+                <p className="text-[15px] sm:text-base text-[#BDB5AB] max-w-2xl mx-auto leading-[1.65] sm:leading-relaxed">
                   We source and manufacture fabrics and garment accessories to meet your specific requirements, with a focus on quality and reliable delivery.
                 </p>
 
-                <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+                <div className="pt-3 sm:pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4">
                   {/* Primary: EXPLORE CATALOGUE — Glowing Gold Catalogue Button */}
                   <button
                     onClick={() => handleNavigate('catalogue')}
-                    className="group relative inline-flex items-center justify-center gap-3 pl-6 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-[#FFF8EC] bg-gradient-to-r from-[#181715] via-[#2A2620] to-[#181715] hover:from-[#24211D] hover:to-[#111110] border border-[#D4AF37] hover:border-[#F2D785] shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:shadow-[0_6px_28px_rgba(212,175,55,0.45)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[44px]"
+                    className="group relative inline-flex items-center justify-between sm:justify-center gap-3 pl-6 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-[#FFF8EC] w-full max-w-[350px] mx-auto sm:w-auto sm:max-w-none sm:mx-0 bg-gradient-to-r from-[#181715] via-[#2A2620] to-[#181715] hover:from-[#24211D] hover:to-[#111110] border border-[#D4AF37] hover:border-[#F2D785] shadow-[0_4px_16px_rgba(212,175,55,0.25)] hover:shadow-[0_6px_28px_rgba(212,175,55,0.45)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[52px] sm:min-h-[44px]"
                   >
                     <span className="font-mono text-[11px] tracking-[0.18em] font-bold">Explore Catalogue</span>
                     <div className="w-7 h-7 rounded-full bg-gradient-to-tr from-[#D4AF37] via-[#F2D785] to-[#B38728] text-[#181715] font-bold flex items-center justify-center transition-all duration-300 shadow-sm group-hover:scale-105 group-hover:translate-x-0.5">
@@ -436,7 +436,7 @@ export default function App() {
                   {/* Secondary: REQUEST A MATERIAL — Unique Terracotta Bronze & Gold Pod Button */}
                   <button
                     onClick={() => handleRequestMaterial()}
-                    className="group relative inline-flex items-center justify-center gap-3 pl-6 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-white bg-gradient-to-r from-[#82553E] via-[#966045] to-[#73432C] hover:from-[#966045] hover:to-[#5E3825] border border-[#E2B774] hover:border-[#F5D89F] shadow-[0_4px_18px_rgba(130,85,62,0.35)] hover:shadow-[0_6px_28px_rgba(130,85,62,0.55)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[44px]"
+                    className="group relative inline-flex items-center justify-between sm:justify-center gap-3 pl-6 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-white w-full max-w-[350px] mx-auto sm:w-auto sm:max-w-none sm:mx-0 bg-gradient-to-r from-[#82553E] via-[#966045] to-[#73432C] hover:from-[#966045] hover:to-[#5E3825] border border-[#E2B774] hover:border-[#F5D89F] shadow-[0_4px_18px_rgba(130,85,62,0.35)] hover:shadow-[0_6px_28px_rgba(130,85,62,0.55)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[52px] sm:min-h-[44px]"
                   >
                     <span className="font-mono text-[11px] tracking-[0.18em] font-bold">Request a Material</span>
                     <div className="w-7 h-7 rounded-full bg-white/20 border border-white/30 text-white font-bold flex items-center justify-center transition-all duration-300 shadow-sm group-hover:scale-105 group-hover:bg-white group-hover:text-[#82553E]">
@@ -447,7 +447,7 @@ export default function App() {
                   {/* Tertiary: REACH US DIRECTLY — Unique Frosted Obsidian with Active Pulse & Phone Pod */}
                   <button
                     onClick={() => handleNavigate('reach-us')}
-                    className="group relative inline-flex items-center justify-center gap-3 pl-5 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-[#E8E2D8] bg-[#23201C]/80 hover:bg-[#2C2823] border border-[#524B42] hover:border-[#D4AF37]/70 shadow-[0_4px_16px_rgba(0,0,0,0.35)] hover:shadow-[0_6px_24px_rgba(212,175,55,0.2)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[44px]"
+                    className="group relative inline-flex items-center justify-between sm:justify-center gap-3 pl-6 sm:pl-5 pr-2 py-2 text-xs font-semibold uppercase tracking-[0.16em] rounded-full transition-all duration-300 text-[#E8E2D8] w-full max-w-[350px] mx-auto sm:w-auto sm:max-w-none sm:mx-0 bg-[#23201C]/80 hover:bg-[#2C2823] border border-[#524B42] hover:border-[#D4AF37]/70 shadow-[0_4px_16px_rgba(0,0,0,0.35)] hover:shadow-[0_6px_24px_rgba(212,175,55,0.2)] active:scale-[0.98] cursor-pointer whitespace-nowrap min-h-[52px] sm:min-h-[44px]"
                   >
                     <div className="flex items-center gap-2">
                       <span className="w-2 h-2 rounded-full bg-[#48CAE4] animate-pulse" />

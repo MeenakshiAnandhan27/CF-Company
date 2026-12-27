@@ -264,3 +264,20 @@ body,
 }
 
 
+
+/* Phone form fields: 16px stops iOS Safari auto-zooming (and shifting
+   alignment) when a field is tapped. Desktop sizes are unchanged. */
+@media (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px;
+  }
+
+  /* Footer links get a comfortable phone tap height */
+  footer li button {
+    display: block;
+    padding-block: 6px;
+    text-align: left;
+  }
+}

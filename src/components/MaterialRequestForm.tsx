@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { ApiService } from '../services/api.ts';
+import { buildWhatsAppUrl, openExternalChannel } from '../utils/whatsapp.ts';
 import {
   MaterialRequestCategory,
   MaterialRequestData,
@@ -274,7 +275,6 @@ const INITIAL_REQUEST: MaterialRequestData = {
   additionalNotes: '',
 };
 
-const VERIFIED_PHONE_RAW = '917667812172';
 const VERIFIED_PHONE_DISPLAY = '+91 76678 12172';
 const VERIFIED_EMAIL = 'classicfashionsmerchant@gmail.com';
 
@@ -338,6 +338,7 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
   const [step3Error, setStep3Error] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [submissionSuccess, setSubmissionSuccess] = useState<MaterialRequestSubmission | null>(null);
+  const [apiSaveFailed, setApiSaveFailed] = useState<boolean>(false);
 
   // Mouse Parallax / 3D Tilt for Hero Showcase
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
@@ -440,88 +441,11 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
     setUploadedFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
-  // Step 3 Submit Handler
-  const handleSubmitEnquiry = async (e: React.FormEvent) => {
-    e.preventDefault();
-
-    if (!formData.contactName || formData.contactName.trim().length < 2) {
-      setStep3Error('Please provide your full name *');
-      return;
-    }
-    if (!formData.phone || formData.phone.trim().length < 7) {
-      setStep3Error('Please provide a valid Phone / WhatsApp number *');
-      return;
-    }
-    if (
-      !formData.email ||
-      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
-    ) {
-      setStep3Error('Please provide a valid email address *');
-      return;
-    }
-    if (!formData.cityState || formData.cityState.trim().length < 2) {
-      setStep3Error('Please specify your delivery location / city *');
-      return;
-    }
-
-    setStep3Error('');
-    setIsSubmitting(true);
-
-    // Open placeholder tab synchronously to prevent Chrome/Edge popup blocker
-    let channelWindow: Window | null = null;
-    try {
-      channelWindow = window.open('about:blank', '_blank');
-    } catch {
-      // Browser blocked synchronous popup or running in restricted mode
-    }
-
-    try {
-      const payload: MaterialRequestData = {
-        ...formData,
-        referenceImages: uploadedFiles.map((f) => ({
-          name: f.name,
-          sizeKb: f.sizeKb,
-          dataUrl: f.dataUrl && f.dataUrl.length < 300000 ? f.dataUrl : undefined,
-        })),
-      };
-      const res = await ApiService.submitMaterialRequest(payload);
-      const submission: MaterialRequestSubmission = {
-        ...payload,
-        id: res.enquiryId,
-        referenceCode: res.referenceCode,
-        submittedAt: res.submittedAt,
-        status: 'received',
-      };
-
-      setSubmissionSuccess(submission);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-
-      // Automatically dispatch to user's chosen channel (WhatsApp or Google Gmail)
-      const targetUrl =
-        formData.preferredContactMethod === 'email'
-          ? getGmailComposeUrl(submission)
-          : getWhatsAppEnquiryUrl(submission);
-
-      if (channelWindow && !channelWindow.closed) {
-        channelWindow.location.href = targetUrl;
-      } else {
-        window.open(targetUrl, '_blank');
-      }
-    } catch (err: any) {
-      if (channelWindow && !channelWindow.closed) {
-        channelWindow.close();
-      }
-      setStep3Error(err.message || 'Failed to submit material request to server. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   // Google Gmail Direct Web Compose Link Builder
   const getGmailComposeUrl = (submission: MaterialRequestSubmission) => {
-    const subject = `Material Request [${submission.referenceCode}]: ${submission.materialName} - ${submission.contactName}`;
+    const subject = `Material Request [${submission.referenceCode || 'Direct'}]: ${submission.materialName} - ${submission.contactName}`;
     const lines = [
-      `CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode}]`,
+      `CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode || 'Direct'}]`,
       ``,
       `Selected Material: ${submission.materialName} (${submission.category})`,
       `Quantity: ${isQuantityUndecided ? 'Sampling First / Undecided' : `${submission.quantity} ${submission.unit}`}`,
@@ -545,7 +469,7 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
   // WhatsApp Enquiry Link Builder
   const getWhatsAppEnquiryUrl = (submission: MaterialRequestSubmission) => {
     const lines = [
-      `*CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode}]*`,
+      `*CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode || 'Direct'}]*`,
       ``,
       `*Selected Material:* ${submission.materialName} (${submission.category})`,
       `*Quantity:* ${isQuantityUndecided ? 'Sampling First / Undecided' : `${submission.quantity} ${submission.unit}`}`,
@@ -562,15 +486,14 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
       submission.additionalNotes ? `*Notes:* ${submission.additionalNotes}` : '',
     ].filter(Boolean);
 
-    const text = encodeURIComponent(lines.join('\n'));
-    return `https://wa.me/${VERIFIED_PHONE_RAW}?text=${text}`;
+    return buildWhatsAppUrl(lines.join('\n'));
   };
 
   // Email Enquiry Link Builder
   const getEmailEnquiryUrl = (submission: MaterialRequestSubmission) => {
-    const subject = `Material Request [${submission.referenceCode}]: ${submission.materialName} - ${submission.contactName}`;
+    const subject = `Material Request [${submission.referenceCode || 'Direct'}]: ${submission.materialName} - ${submission.contactName}`;
     const lines = [
-      `CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode}]`,
+      `CLASSIC FASHIONS — MATERIAL BRIEF [${submission.referenceCode || 'Direct'}]`,
       ``,
       `Selected Material: ${submission.materialName} (${submission.category})`,
       `Quantity: ${isQuantityUndecided ? 'Sampling First / Undecided' : `${submission.quantity} ${submission.unit}`}`,
@@ -589,6 +512,77 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
 
     const body = encodeURIComponent(lines.join('\n'));
     return `mailto:${VERIFIED_EMAIL}?subject=${encodeURIComponent(subject)}&body=${body}`;
+  };
+
+  // Step 3 Submit Handler
+  const handleSubmitEnquiry = (e: React.FormEvent) => {
+    e.preventDefault();
+
+    if (!formData.contactName || formData.contactName.trim().length < 2) {
+      setStep3Error('Please provide your full name *');
+      return;
+    }
+    if (!formData.phone || formData.phone.trim().length < 7) {
+      setStep3Error('Please provide a valid Phone / WhatsApp number *');
+      return;
+    }
+    if (
+      !formData.email ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.email.trim())
+    ) {
+      setStep3Error('Please provide a valid email address *');
+      return;
+    }
+    if (!formData.cityState || formData.cityState.trim().length < 2) {
+      setStep3Error('Please specify your delivery location / city *');
+      return;
+    }
+
+    setStep3Error('');
+    setApiSaveFailed(false);
+
+    const payload: MaterialRequestData = {
+      ...formData,
+      referenceImages: uploadedFiles.map((f) => ({
+        name: f.name,
+        sizeKb: f.sizeKb,
+        dataUrl: f.dataUrl && f.dataUrl.length < 300000 ? f.dataUrl : undefined,
+      })),
+    };
+    const submission: MaterialRequestSubmission = {
+      ...payload,
+      id: '',
+      referenceCode: '',
+      submittedAt: new Date().toISOString(),
+      status: 'received',
+    };
+
+    // WhatsApp/Gmail first: open immediately (inside the click, so popup
+    // blockers allow it) with the full prefilled brief. The API save below
+    // is best-effort background only and can never gate this.
+    const targetUrl =
+      formData.preferredContactMethod === 'email'
+        ? getGmailComposeUrl(submission)
+        : getWhatsAppEnquiryUrl(submission);
+    openExternalChannel(targetUrl);
+
+    setSubmissionSuccess(submission);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+
+    setIsSubmitting(true);
+    ApiService.submitMaterialRequest(payload)
+      .then((res) => {
+        setSubmissionSuccess((prev) =>
+          prev
+            ? { ...prev, id: res.enquiryId, referenceCode: res.referenceCode, submittedAt: res.submittedAt }
+            : prev
+        );
+      })
+      .catch((err) => {
+        console.warn('Material request API save failed; channel already opened:', err);
+        setApiSaveFailed(true);
+      })
+      .finally(() => setIsSubmitting(false));
   };
 
   return (
@@ -848,10 +842,15 @@ export const MaterialRequestForm: React.FC<MaterialRequestFormProps> = ({
                 Thank you, {submissionSuccess.contactName}.
               </h2>
               <p className="text-sm sm:text-base text-[#6B665E] max-w-lg mx-auto">
-                Your material request has been received successfully. Our team will contact you soon.
+                Your brief has opened in WhatsApp/Gmail prefilled — just press send there. Our team will contact you soon.
               </p>
             </div>
 
+            {apiSaveFailed && (
+              <p className="text-xs text-[#8C6534] bg-[#FAF7F0] border border-[#B8934A]/40 rounded-xl px-4 py-2.5 max-w-lg mx-auto">
+                Note: our server copy could not be saved right now — your WhatsApp/Gmail message is the request, please make sure to send it.
+              </p>
+            )}
             <div className="flex flex-col sm:flex-row flex-wrap items-center justify-center gap-3.5 pt-4">
               <a
                 href={getWhatsAppEnquiryUrl(submissionSuccess)}

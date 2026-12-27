@@ -28,7 +28,7 @@ export const DiamondMotif: React.FC<DiamondMotifProps> = ({
         aria-hidden="true"
         className={`relative flex items-center justify-start w-full ${maxWidth} pt-0.5 ${className}`}
       >
-        <div className="h-[1px] w-24 bg-gradient-to-r from-[#D4AF37] to-[#D4AF37]/50" />
+        <div className="h-[1px] w-10 sm:w-24 bg-gradient-to-r from-[#D4AF37] to-[#D4AF37]/50" />
         <div className="relative mx-2.5 flex items-center justify-center shrink-0">
           <div className="w-2 h-2 bg-gradient-to-tr from-[#D4AF37] via-[#F2D785] to-[#B38728] rotate-45 shadow-[0_0_8px_rgba(212,175,55,0.75)]" />
         </div>

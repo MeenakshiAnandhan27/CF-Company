@@ -66,7 +66,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Center: Translucent Ivory / Glass Pill-Shaped Navigation Bar with only the 5 options */}
             <nav
               aria-label="Primary Navigation Pill"
-              className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 lg:gap-2 px-2.5 sm:px-4 lg:px-6 py-2 rounded-full bg-white/85 sm:bg-[#FAF8F5]/90 backdrop-blur-md border border-[#E8E2D5]/90 shadow-[0_4px_24px_rgba(24,23,21,0.08),0_1px_4px_rgba(212,175,55,0.06)] overflow-x-auto no-scrollbar max-w-[96vw]"
+              className="pointer-events-auto flex items-center justify-between sm:justify-center w-full sm:w-auto gap-0.5 min-[400px]:gap-1 sm:gap-1.5 lg:gap-2 px-1 min-[360px]:px-1.5 min-[400px]:px-2.5 sm:px-4 lg:px-6 py-1.5 sm:py-2 rounded-full bg-white/85 sm:bg-[#FAF8F5]/90 backdrop-blur-md border border-[#E8E2D5]/90 shadow-[0_4px_24px_rgba(24,23,21,0.08),0_1px_4px_rgba(212,175,55,0.06)] overflow-x-auto no-scrollbar max-w-[96vw]"
             >
               {navLinks.map((link) => {
                 const isActive = currentTab === link.id;
@@ -74,7 +74,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     key={link.id}
                     onClick={() => handleNavClick(link.id)}
-                    className={`px-2.5 sm:px-3 lg:px-4 py-1.5 rounded-full text-[10px] sm:text-[11px] lg:text-xs font-semibold tracking-[0.10em] sm:tracking-[0.12em] lg:tracking-[0.14em] uppercase transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                    className={`px-0.5 min-[360px]:px-1.5 min-[400px]:px-2.5 sm:px-3 lg:px-4 py-2 sm:py-1.5 min-h-[38px] sm:min-h-0 flex items-center rounded-full text-[8px] min-[340px]:text-[8.5px] min-[360px]:text-[9px] min-[400px]:text-[10px] sm:text-[11px] lg:text-xs font-semibold tracking-[0.02em] min-[360px]:tracking-[0.04em] min-[400px]:tracking-[0.10em] sm:tracking-[0.12em] lg:tracking-[0.14em] uppercase transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
                       isActive
                         ? 'text-[#8C6226] font-bold bg-white shadow-2xs'
                         : 'text-[#635E55] hover:text-[#181715] hover:bg-white/60'
@@ -101,17 +101,17 @@ export const Navbar: React.FC<NavbarProps> = ({
           }`}
         >
       {/* Main Top Bar - Full Width Edge-to-Edge with Balanced Alignment */}
-      <div className="w-full px-4 sm:px-8 md:px-10 lg:px-12 xl:px-14 h-20 flex items-center justify-between">
+      <div className="w-full px-4 sm:px-8 md:px-10 lg:px-12 xl:px-14 h-[72px] sm:h-20 flex items-center justify-between gap-2">
         {/* Zone 1: Wordmark / Logo - Left Edge Aligned */}
         <button
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-lg shrink-0 cursor-pointer"
+          className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-lg min-w-0 cursor-pointer"
         >
-          <div className="relative w-10 h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center p-2 transition-all duration-300 group-hover:scale-110 shrink-0 bg-[#181715] border border-[#D4AF37]/60 group-hover:border-[#F2D785] shadow-[0_2px_10px_rgba(212,175,55,0.25)] group-hover:shadow-[0_0_25px_rgba(212,175,55,0.85),0_0_50px_rgba(212,175,55,0.45)] group-active:scale-95 group-active:shadow-[0_0_35px_rgba(212,175,55,1),0_0_65px_rgba(212,175,55,0.6)]">
+          <div className="relative w-9 h-9 min-[400px]:w-10 min-[400px]:h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center p-2 transition-all duration-300 group-hover:scale-110 shrink-0 bg-[#181715] border border-[#D4AF37]/60 group-hover:border-[#F2D785] shadow-[0_2px_10px_rgba(212,175,55,0.25)] group-hover:shadow-[0_0_25px_rgba(212,175,55,0.85),0_0_50px_rgba(212,175,55,0.45)] group-active:scale-95 group-active:shadow-[0_0_35px_rgba(212,175,55,1),0_0_65px_rgba(212,175,55,0.6)]">
             <BrandLogo variant="white" size="sm" className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
           </div>
           <div className="flex flex-col justify-center">
-            <span className="font-display text-lg sm:text-xl font-bold tracking-[0.12em] block leading-none whitespace-nowrap uppercase transition-colors text-[#181715] group-hover:text-[#8C6534]">
+            <span className="font-display text-[13px] min-[400px]:text-base sm:text-xl font-bold tracking-[0.05em] min-[400px]:tracking-[0.08em] sm:tracking-[0.12em] block leading-none whitespace-nowrap uppercase transition-colors text-[#181715] group-hover:text-[#8C6534]">
               {businessConfig.businessName}
             </span>
           </div>
@@ -212,10 +212,10 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
 
         {/* Mobile Menu & Collection Toggle Buttons (Visible on Mobile & Small Tablet < 768px) */}
-        <div className="flex md:hidden items-center gap-2">
+        <div className="flex md:hidden items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={() => handleNavClick('collection')}
-            className="p-2.5 relative rounded-xl text-[#2B2824] bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#EFECE6] active:scale-95 transition-all cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-2.5 relative rounded-xl text-[#2B2824] bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#EFECE6] active:scale-95 transition-all cursor-pointer min-w-[40px] min-h-[40px] min-[400px]:min-w-[44px] min-[400px]:min-h-[44px] flex items-center justify-center"
             aria-label="View collection"
           >
             <ShoppingBag className="w-5 h-5 text-[#8C6534]" />
@@ -227,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2.5 rounded-xl transition-all text-[#2B2824] bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#EFECE6] active:scale-95 cursor-pointer min-w-[44px] min-h-[44px] flex items-center justify-center"
+            className="p-2.5 rounded-xl transition-all text-[#2B2824] bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#EFECE6] active:scale-95 cursor-pointer min-w-[40px] min-h-[40px] min-[400px]:min-w-[44px] min-[400px]:min-h-[44px] flex items-center justify-center"
             aria-label="Toggle Navigation Menu"
           >
             {mobileMenuOpen ? <X className="w-6 h-6 text-[#181715]" /> : <Menu className="w-6 h-6 text-[#181715]" />}

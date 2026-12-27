@@ -1,6 +1,7 @@
 import { ApiService } from '../services/api.ts';
 import React, { useState, useEffect } from 'react';
 import { businessConfig } from '../data/businessConfig.ts';
+import { buildWhatsAppUrl, openExternalChannel } from '../utils/whatsapp.ts';
 import { CollectionItem, Product } from '../types.ts';
 import { RAW_MATERIAL_IMAGES } from '../data/materialImages.ts';
 import { DiamondMotif } from './DiamondMotif.tsx';
@@ -41,7 +42,6 @@ export interface ReachUsViewProps {
 
 // Verified Business Contact Information
 const VERIFIED_PHONE = '+91 76678 12172';
-const VERIFIED_PHONE_RAW = '917667812172';
 const VERIFIED_EMAIL = 'classicfashionsmerchant@gmail.com';
 const STORAGE_ENQUIRIES_KEY = 'cf_reach_us_enquiries_v1';
 
@@ -118,7 +118,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
     const rawConfig = RAW_MATERIAL_IMAGES[product.id];
     if (rawConfig?.imagePath) return rawConfig.imagePath;
     if (product.images && product.images.length > 0) return product.images[0];
-    return '/assets/catalogue-3d/plain.png';
+    return '/assets/catalogue-3d/plain.jpg';
   };
 
   const getInitialContext = () => {
@@ -209,6 +209,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [preferredChannel, setPreferredChannel] = useState<'whatsapp' | 'email'>('whatsapp');
   const [referenceCode, setReferenceCode] = useState('');
+  const [apiSaveFailed, setApiSaveFailed] = useState(false);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
   const mapsSearchUrl = 'https://share.google/zq9Y9JnTWAsjApavg';
@@ -309,7 +310,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
   // Pre-formatted WhatsApp URL
   const getWhatsAppUrl = (refCode?: string, customMsg?: string) => {
     if (customMsg) {
-      return `https://wa.me/${VERIFIED_PHONE_RAW}?text=${encodeURIComponent(customMsg)}`;
+      return buildWhatsAppUrl(customMsg);
     }
     const code = refCode || referenceCode || 'Direct Sourcing Query';
 
@@ -346,7 +347,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
       (materialsSection ? `${materialsSection}\n` : '') +
       (formData.message.trim() ? `• *Notes:* ${formData.message.trim()}\n` : '');
 
-    return `https://wa.me/${VERIFIED_PHONE_RAW}?text=${encodeURIComponent(text)}`;
+    return buildWhatsAppUrl(text);
   };
 
   // Google Gmail Direct Web Compose URL Builder
@@ -432,7 +433,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
   };
 
   // Unified Form Submit Handler
-  const handleSubmitEnquiry = async (e?: React.FormEvent) => {
+  const handleSubmitEnquiry = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
 
     if (isCollectionMode) {
@@ -441,15 +442,17 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
       if (!validateStep1() || !validateStep2()) return;
     }
 
-    // Open placeholder tab synchronously to prevent Chrome/Edge popup blocker
-    let channelWindow: Window | null = null;
-    try {
-      channelWindow = window.open('about:blank', '_blank');
-    } catch {
-      // Browser blocked synchronous popup
-    }
+    // WhatsApp/Gmail first: open immediately (inside the click, so popup
+    // blockers allow it) with the full prefilled enquiry. The API save
+    // below is best-effort background only and can never gate this.
+    setApiSaveFailed(false);
+    openExternalChannel(
+      preferredChannel === 'email' ? getGmailComposeUrl() : getWhatsAppUrl()
+    );
+    setIsSubmitted(true);
 
     setIsSubmitting(true);
+    void (async () => {
     try {
       const itemsPayload = isCollectionMode && activeMaterials.length > 0
         ? activeMaterials.map((i) => ({
@@ -501,27 +504,13 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
       }
 
       setReferenceCode(res.referenceCode);
-      setIsSubmitted(true);
-
-      // Automatically dispatch to user's chosen channel (WhatsApp or Google Gmail)
-      const targetUrl =
-        preferredChannel === 'email'
-          ? getGmailComposeUrl(res.referenceCode)
-          : getWhatsAppUrl(res.referenceCode);
-
-      if (channelWindow && !channelWindow.closed) {
-        channelWindow.location.href = targetUrl;
-      } else {
-        window.open(targetUrl, '_blank');
-      }
     } catch (err: any) {
-      if (channelWindow && !channelWindow.closed) {
-        channelWindow.close();
-      }
-      setFieldErrors({ form: err.message || 'Unable to submit enquiry to server. Please call or WhatsApp us directly.' });
+      console.warn('Enquiry API save failed; channel already opened:', err);
+      setApiSaveFailed(true);
     } finally {
       setIsSubmitting(false);
     }
+    })();
   };
 
   // Reset Enquiry
@@ -533,6 +522,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
     setPreferredChannel('whatsapp');
     setFieldErrors({});
     setReferenceCode('');
+    setApiSaveFailed(false);
   };
 
   return (
@@ -688,7 +678,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(VERIFIED_PHONE, 'phone')}
-                        className="text-[10px] font-mono text-[#8C8478] hover:text-[#181715] transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="text-[10px] font-mono text-[#8C8478] hover:text-[#181715] transition-colors cursor-pointer inline-flex items-center gap-1 px-2 py-2 -mx-2 -my-2"
                         title="Copy phone number"
                       >
                         {copiedPhone ? (
@@ -703,18 +693,18 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                       </button>
                     </div>
                     <a
-                      href={`tel:${VERIFIED_PHONE}`}
+                      href={`tel:${VERIFIED_PHONE.replace(/\s/g, '')}`}
                       className="font-mono text-sm font-semibold text-[#181715] hover:text-[#B8934A] transition-colors block mt-1"
                     >
                       {VERIFIED_PHONE}
                     </a>
                     <div className="flex items-center gap-3 text-[11px] font-mono mt-1.5">
-                      <a href={`tel:${VERIFIED_PHONE}`} className="text-[#181715] hover:text-[#B8934A] transition-colors font-medium">
+                      <a href={`tel:${VERIFIED_PHONE.replace(/\s/g, '')}`} className="text-[#181715] hover:text-[#B8934A] transition-colors font-medium">
                         Call Directly
                       </a>
                       <span className="text-[#DCD5C8]">•</span>
                       <a
-                        href={getWhatsAppUrl('Hello Classic Fashions, I would like to enquire regarding fabric sourcing.')}
+                        href={getWhatsAppUrl(undefined, 'Hello Classic Fashions, I would like to enquire regarding fabric sourcing.')}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="text-[#B8934A] hover:text-[#181715] transition-colors font-medium inline-flex items-center gap-0.5"
@@ -739,7 +729,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopy(VERIFIED_EMAIL, 'email')}
-                        className="text-[10px] font-mono text-[#8C8478] hover:text-[#181715] transition-colors cursor-pointer inline-flex items-center gap-1"
+                        className="text-[10px] font-mono text-[#8C8478] hover:text-[#181715] transition-colors cursor-pointer inline-flex items-center gap-1 px-2 py-2 -mx-2 -my-2"
                         title="Copy email address"
                       >
                         {copiedEmail ? (
@@ -862,8 +852,13 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                         Thank You, {formData.name || 'Valued Buyer'}!
                       </h3>
                       <p className="text-sm text-[#55514B] max-w-md mx-auto leading-relaxed">
-                        We’ve received your enquiry with your material requirements and our team will get in touch with you shortly.
+                        Your enquiry has opened in WhatsApp/Gmail prefilled — just press send there. Our team will get in touch with you shortly.
                       </p>
+                      {apiSaveFailed && (
+                        <p className="text-xs text-[#8C6534] bg-[#FAF7F0] border border-[#B8934A]/40 rounded-xl px-4 py-2.5 max-w-md mx-auto">
+                          Note: our server copy could not be saved right now — your WhatsApp/Gmail message is the enquiry, please make sure to send it.
+                        </p>
+                      )}
                     </div>
 
                     {/* Reference code */}
@@ -872,7 +867,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                         Reference Code
                       </span>
                       <span className="font-mono text-sm font-semibold text-[#181715]">
-                        {referenceCode}
+                        {referenceCode || 'WhatsApp Enquiry'}
                       </span>
                     </div>
 
@@ -1432,8 +1427,13 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                           Thank You!
                         </h3>
                         <p className="text-sm text-[#55514B] max-w-md mx-auto leading-relaxed">
-                          We’ve received your enquiry and will be in touch soon.
+                          Your enquiry has opened in WhatsApp/Gmail prefilled — just press send there. We will be in touch soon.
                         </p>
+                        {apiSaveFailed && (
+                          <p className="text-xs text-[#8C6534] bg-[#FAF7F0] border border-[#B8934A]/40 rounded-xl px-4 py-2.5 max-w-md mx-auto">
+                            Note: our server copy could not be saved right now — your WhatsApp/Gmail message is the enquiry, please make sure to send it.
+                          </p>
+                        )}
                       </div>
 
                       <div className="inline-block bg-[#FAF7F2] border border-[#E2D8C3] shadow-[0_0_12px_rgba(184,147,74,0.08)] rounded-xl px-5 py-2.5">
@@ -1441,7 +1441,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                           Reference Code
                         </span>
                         <span className="font-mono text-sm font-semibold text-[#181715]">
-                          {referenceCode}
+                          {referenceCode || 'WhatsApp Enquiry'}
                         </span>
                       </div>
 
@@ -1577,9 +1577,9 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                             {fieldErrors.message && (
                               <p className="text-[11px] text-[#A63624] font-mono">{fieldErrors.message}</p>
                             )}
-                            <div className="flex items-center justify-between text-[11px] font-mono text-[#8C8478]">
+                            <div className="flex items-start justify-between gap-3 text-[11px] font-mono text-[#8C8478]">
                               <span>Feel free to be as detailed or brief as required</span>
-                              <span>{formData.message.trim().length} chars</span>
+                              <span className="shrink-0 whitespace-nowrap">{formData.message.trim().length} chars</span>
                             </div>
                           </div>
 
@@ -1902,7 +1902,7 @@ export const ReachUsView: React.FC<ReachUsViewProps> = ({
                 
                 {/* 1. Call / WhatsApp */}
                 <a
-                  href={`tel:${VERIFIED_PHONE}`}
+                  href={`tel:${VERIFIED_PHONE.replace(/\s/g, '')}`}
                   className="p-3.5 rounded-xl border border-[#E2D8C3] bg-gradient-to-b from-white via-[#FDFBF7] to-[#FAF6EE] hover:from-[#FFFDF9] hover:to-[#FAF3E6] hover:border-[#B8934A]/70 hover:shadow-[0_6px_20px_rgba(184,147,74,0.12)] hover:-translate-y-0.5 transition-all text-center group block"
                 >
                   <Phone className="w-4 h-4 text-[#B8934A] mx-auto mb-1.5 group-hover:scale-110 group-hover:drop-shadow-[0_0_6px_rgba(184,147,74,0.35)] transition-all" />

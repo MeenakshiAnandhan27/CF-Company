@@ -202,7 +202,7 @@ export const HeroFabric3D: React.FC = () => {
         alpha: true,
         powerPreference: 'high-performance',
       });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 2));
       renderer.setSize(width, height);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.LinearToneMapping;
@@ -249,8 +249,8 @@ export const HeroFabric3D: React.FC = () => {
     // 3. FABRIC 1 (LEFT SIDE): Soft Ivory Woven Raw Cotton / Silk Drape
     // Maps genuine ivory linen and crepe fabric folds (UV 0.0 to 0.40)
     // -------------------------------------------------------------------------
-    const leftSegsU = 80;
-    const leftSegsV = 100;
+    const leftSegsU = width < 768 ? 48 : 80;
+    const leftSegsV = width < 768 ? 64 : 100;
     const leftGeo = new THREE.PlaneGeometry(1, 1, leftSegsU, leftSegsV);
     const leftUV = leftGeo.attributes.uv;
 
@@ -291,8 +291,8 @@ export const HeroFabric3D: React.FC = () => {
     // Maps genuine champagne liquid silk satin cascade (UV 0.55 to 1.0)
     // Extends from headline frame to the right screen border
     // -------------------------------------------------------------------------
-    const rightSegsU = 80;
-    const rightSegsV = 100;
+    const rightSegsU = width < 768 ? 48 : 80;
+    const rightSegsV = width < 768 ? 64 : 100;
     const rightGeo = new THREE.PlaneGeometry(1, 1, rightSegsU, rightSegsV);
     const rightUV = rightGeo.attributes.uv;
 
@@ -363,6 +363,12 @@ export const HeroFabric3D: React.FC = () => {
       const isMobile = width < 768;
       const isTablet = width >= 768 && width < 1024;
       const edgeSpread = isMobile ? 1.55 : isTablet ? 1.3 : 1.0;
+      // Portrait/phone: the desktop ribbon anchors (x ≈ ±4–7 world units) fall
+      // completely outside the narrow visible width (halfW ≈ 1.4 on a phone),
+      // so the fabric never appeared on the home page. Anchor the drapes to
+      // the actual visible edges instead: each drape covers ~34% of the
+      // screen width and fades toward the centre text, like desktop.
+      const isPortrait = camera.aspect < 0.85;
 
       const outerBuffer = 0.50;
 
@@ -375,7 +381,9 @@ export const HeroFabric3D: React.FC = () => {
       // --- FABRIC 1 (LEFT SIDE): Soft Ivory Woven Drape ---
       const lPosArr = leftGeo.attributes.position.array as Float32Array;
       const leftDepthScale = 1.0 + 0.12 * Math.sin(time * 0.18);
-      const leftOuterX = Math.min(-4.6 - 1.7 * edgeSpread, -halfW - outerBuffer);
+      const leftOuterX = isPortrait
+        ? -halfW - 0.35
+        : Math.min(-4.6 - 1.7 * edgeSpread, -halfW - outerBuffer);
 
       let idx = 0;
       for (let iv = 0; iv <= leftSegsV; iv++) {
@@ -384,7 +392,9 @@ export const HeroFabric3D: React.FC = () => {
 
         const origCx = (-4.6 + 1.2 * Math.sin(v * Math.PI * 1.1) - 0.8 * (1 - v)) * edgeSpread;
         const origRibWidth = 3.4 + 0.8 * (1 - v);
-        const x_inner = origCx + 0.5 * origRibWidth;
+        const x_inner = isPortrait
+          ? -halfW + visW * 0.34 + Math.sin(v * Math.PI * 1.1) * 0.12 - 0.1 * (1 - v)
+          : origCx + 0.5 * origRibWidth;
 
         for (let iu = 0; iu <= leftSegsU; iu++) {
           const u = iu / leftSegsU; // 0 (outer left screen edge) to 1 (inner crest)
@@ -415,7 +425,9 @@ export const HeroFabric3D: React.FC = () => {
       // --- FABRIC 2 (RIGHT SIDE): Champagne Silk / Soft Drape ---
       const rPosArr = rightGeo.attributes.position.array as Float32Array;
       const rightDepthScale = 1.0 + 0.14 * Math.cos(time * 0.22);
-      const rightOuterX = Math.max(4.5 + 2.0 * edgeSpread, halfW + outerBuffer);
+      const rightOuterX = isPortrait
+        ? halfW + 0.35
+        : Math.max(4.5 + 2.0 * edgeSpread, halfW + outerBuffer);
 
       idx = 0;
       for (let iv = 0; iv <= rightSegsV; iv++) {
@@ -424,7 +436,9 @@ export const HeroFabric3D: React.FC = () => {
 
         const origCx = (4.0 - 1.1 * Math.sin(v * Math.PI * 0.95) + 0.75 * Math.pow(1 - v, 1.4)) * edgeSpread;
         const origRibWidth = 3.6 + 0.6 * v;
-        const x_inner = origCx - 0.5 * origRibWidth;
+        const x_inner = isPortrait
+          ? halfW - visW * 0.34 - Math.sin(v * Math.PI * 0.95) * 0.12 + 0.1 * Math.pow(1 - v, 1.4)
+          : origCx - 0.5 * origRibWidth;
 
         for (let iu = 0; iu <= rightSegsU; iu++) {
           const u = iu / rightSegsU; // 0 (inner crest) to 1 (outer right screen edge)
@@ -491,7 +505,7 @@ export const HeroFabric3D: React.FC = () => {
       camera.updateProjectionMatrix();
 
       renderer.setSize(width, height);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, width < 768 ? 1.5 : 2));
 
       updateFabricFolds(accumulatedTime);
     };

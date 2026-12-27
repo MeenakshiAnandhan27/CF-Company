@@ -21,7 +21,7 @@ export const MaterialsMarqueeStrip: React.FC = () => {
     <div
       id="materials-strip"
       aria-label="Garment Materials Categories Strip"
-      className="w-full border-y border-[#E8E6E0] bg-[#FAF9F5] py-3.5 overflow-hidden shadow-xs scroll-mt-20 select-none"
+      className="w-full border-y border-[#E8E6E0] bg-[#FAF9F5] py-3.5 overflow-hidden shadow-xs scroll-mt-[73px] sm:scroll-mt-[81px] select-none"
     >
       <div className="animate-marquee-slow flex items-center text-xs sm:text-sm font-mono tracking-[0.24em] uppercase font-medium text-[#736F68]">
         {[0, 1, 2, 3].map((seqIdx) => (
@@ -50,7 +50,8 @@ export const BrandIntroSection: React.FC<BrandIntroSectionProps> = ({
     } else {
       const targetEl = document.getElementById('materials-strip') || document.getElementById('materials-hero');
       if (targetEl) {
-        const navHeight = 80;
+        // Match sticky standard navbar height + 1px border (72px mobile / 80px >= sm)
+        const navHeight = window.innerWidth < 640 ? 73 : 81;
         const targetPos = targetEl.getBoundingClientRect().top + window.scrollY - navHeight;
         window.scrollTo({
           top: Math.max(0, targetPos),

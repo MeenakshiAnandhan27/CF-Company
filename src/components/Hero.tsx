@@ -60,7 +60,7 @@ export const Hero: React.FC<HeroProps> = ({
   return (
     <section
       id="materials-hero"
-      className="relative overflow-hidden bg-[#FAF9F6] border-b border-[#E8E6E0] lg:min-h-[calc(100vh-8rem)] flex flex-col justify-center py-10 sm:py-8 lg:py-10 scroll-mt-20"
+      className="relative overflow-hidden bg-[#FAF9F6] border-b border-[#E8E6E0] lg:min-h-[calc(100vh-8rem)] flex flex-col justify-center py-10 sm:py-8 lg:py-10 scroll-mt-[73px] sm:scroll-mt-[81px]"
     >
       {/* Background Ambience: Warm luxury canvas with micro-dot texture */}
       <div

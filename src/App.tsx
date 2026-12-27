@@ -356,7 +356,8 @@ export default function App() {
               onScrollToDiscover={() => {
                 const el = document.getElementById('materials-strip') || document.getElementById('materials-hero');
                 if (el) {
-                  const navHeight = 80;
+                  // Match sticky standard navbar height + 1px border (72px mobile / 80px >= sm)
+                  const navHeight = window.innerWidth < 640 ? 73 : 81;
                   const targetPos = el.getBoundingClientRect().top + window.scrollY - navHeight;
                   window.scrollTo({
                     top: Math.max(0, targetPos),

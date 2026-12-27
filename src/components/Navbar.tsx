@@ -105,7 +105,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         {/* Zone 1: Wordmark / Logo - Left Edge Aligned */}
         <button
           onClick={() => handleNavClick('home')}
-          className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-lg min-w-0 cursor-pointer"
+          className="flex items-center gap-2 sm:gap-3 text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#D4AF37] rounded-lg min-w-0 xl:shrink-0 cursor-pointer"
         >
           <div className="relative w-9 h-9 min-[400px]:w-10 min-[400px]:h-10 sm:w-11 sm:h-11 rounded-lg flex items-center justify-center p-2 transition-all duration-300 group-hover:scale-110 shrink-0 bg-[#181715] border border-[#D4AF37]/60 group-hover:border-[#F2D785] shadow-[0_2px_10px_rgba(212,175,55,0.25)] group-hover:shadow-[0_0_25px_rgba(212,175,55,0.85),0_0_50px_rgba(212,175,55,0.45)] group-active:scale-95 group-active:shadow-[0_0_35px_rgba(212,175,55,1),0_0_65px_rgba(212,175,55,0.6)]">
             <BrandLogo variant="white" size="sm" className="w-full h-auto transition-transform duration-300 group-hover:scale-105" />
@@ -118,7 +118,7 @@ export const Navbar: React.FC<NavbarProps> = ({
         </button>
 
         {/* Zone 2: Navigation Links - Spaced & Balanced */}
-        <nav className="hidden md:flex items-center gap-6 lg:gap-8 xl:gap-10 text-xs font-semibold uppercase tracking-wider text-[#585550]">
+        <nav className="hidden xl:flex items-center gap-6 lg:gap-8 xl:gap-10 text-xs font-semibold uppercase tracking-wider text-[#585550]">
           <button
             onClick={() => handleNavClick('home')}
             className={`whitespace-nowrap transition-colors relative py-2 ${
@@ -171,8 +171,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </nav>
 
-        {/* Zone 3: Primary Actions - Desktop / Tablet */}
-        <div className="hidden md:flex items-center gap-3 shrink-0">
+        {/* Zone 3: Primary Actions - Desktop (>= 1280px) */}
+        <div className="hidden xl:flex items-center gap-3 shrink-0">
           {/* Collection Capsule Button */}
           <button
             onClick={() => handleNavClick('collection')}
@@ -211,8 +211,8 @@ export const Navbar: React.FC<NavbarProps> = ({
           </button>
         </div>
 
-        {/* Mobile Menu & Collection Toggle Buttons (Visible on Mobile & Small Tablet < 768px) */}
-        <div className="flex md:hidden items-center gap-1.5 sm:gap-2 shrink-0">
+        {/* Mobile Menu & Collection Toggle Buttons (Visible on Mobile & Tablet < 1280px) */}
+        <div className="flex xl:hidden items-center gap-1.5 sm:gap-2 shrink-0">
           <button
             onClick={() => handleNavClick('collection')}
             className="p-2.5 relative rounded-xl text-[#2B2824] bg-[#FAF8F5] border border-[#E5E0D8] hover:bg-[#EFECE6] active:scale-95 transition-all cursor-pointer min-w-[40px] min-h-[40px] min-[400px]:min-w-[44px] min-[400px]:min-h-[44px] flex items-center justify-center"
@@ -235,9 +235,9 @@ export const Navbar: React.FC<NavbarProps> = ({
         </div>
       </div>
 
-      {/* Mobile Navigation Drawer - Native App Style with Touch Ergonomics */}
+      {/* Mobile / Tablet Navigation Drawer - Native App Style with Touch Ergonomics */}
       {mobileMenuOpen && (
-        <div className="md:hidden border-b px-4 pt-3 pb-6 space-y-2.5 shadow-xl animate-in slide-in-from-top-2 duration-200 border-[#E8E6E0] bg-[#FAF8F5]/98 backdrop-blur-md">
+        <div className="xl:hidden border-b px-4 pt-3 pb-6 space-y-2.5 shadow-xl animate-in slide-in-from-top-2 duration-200 border-[#E8E6E0] bg-[#FAF8F5]/98 backdrop-blur-md">
           <div className="space-y-1">
             {navLinks.map((link) => {
               const isActive = currentTab === link.id;
